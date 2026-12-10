@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your CO2 age - How much has atmospheric CO2 increased in your lifetime?</title>
+    <meta name="description" content="Enter your birth month and year to discover how much atmospheric CO2 has increased since you were born.">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Your CO2 Age">
+    <meta property="og:description" content="Discover how atmospheric CO2 has increased during your lifetime.">
+    <meta property="og:url" content="https://www.yourco2age.com/">
+    <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c121c" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%232171b5'/%3E%3Cstop offset='.5' stop-color='%23deebf7'/%3E%3Cstop offset='1' stop-color='%23de2d26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f6f4ef;
+            --surface: #ffffff;
+            --ink: #111827;
+            --muted: #5b6474;
+            --line: #e4e1d9;
+            --cool: #2171b5;
+            --warm: #d6301f;
+            --shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 32px rgba(17, 24, 39, 0.06);
+            --stripes: linear-gradient(90deg, #08306b 0%, #2171b5 10%, #4292c6 20%, #6baed6 30%, #9ecae1 40%,
+                #c6dbef 50%, #deebf7 60%, #fee0d2 70%, #fcbba1 80%, #fc9272 90%, #fb6a4a 95%, #de2d26 100%);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0c121c;
+                --surface: #141c2a;
+                --ink: #eef1f6;
+                --muted: #9aa5b8;
+                --line: #263247;
+                --cool: #6baed6;
+                --warm: #fb6a4a;
+                --shadow: none;
+            }
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .stripes { height: 6px; background: var(--stripes); }
+
+        main { max-width: 720px; margin: 0 auto; padding: clamp(2.5rem, 8vw, 5rem) 1.25rem 3rem; }
+
+        h1 {
+            font-size: clamp(2.6rem, 9vw, 4.2rem);
+            font-weight: 800;
+            letter-spacing: -0.035em;
+            line-height: 1.02;
+        }
+
+        .lead { margin-top: 0.9rem; font-size: clamp(1.05rem, 2.6vw, 1.2rem); color: var(--muted); max-width: 34ch; }
+
+        .born {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;
+            margin-top: 2.2rem; font-size: 1.15rem; font-weight: 500;
+        }
+
+        select {
+            font: inherit; font-weight: 600; color: var(--ink);
+            padding: 0.6rem 2.4rem 0.6rem 1rem;
+            border: 1.5px solid var(--line); border-radius: 12px;
+            background-color: var(--surface);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238a93a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 0.9rem center;
+            appearance: none; -webkit-appearance: none; cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        select:hover, select:focus-visible { border-color: var(--ink); outline: none; }
+
+        .card {
+            margin-top: 1.5rem; padding: clamp(1.4rem, 4vw, 2.2rem);
+            background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .result[hidden] { display: none; }
+        .result { margin-top: 2rem; }
+
+        .label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+        .age {
+            margin-top: 0.3rem;
+            font-size: clamp(3.4rem, 15vw, 6.2rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1;
+            color: var(--warm); font-variant-numeric: tabular-nums;
+        }
+        .age small { font-size: 0.34em; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); margin-left: 0.15em; }
+
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1.6rem; border-top: 1px solid var(--line); }
+        .stat { padding: 1.1rem 0 0; }
+        .stat + .stat { padding-left: 1.1rem; border-left: 1px solid var(--line); }
+        .stat:not(:last-child) { padding-right: 0.6rem; }
+        .stat-value { font-size: clamp(1.15rem, 4.4vw, 1.55rem); font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+        .stat-label { margin-top: 0.15rem; font-size: 0.82rem; color: var(--muted); }
+
+        .note { margin-top: 1.2rem; font-size: 0.88rem; color: var(--muted); }
+        .note[hidden] { display: none; }
+
+        .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
+        button {
+            font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+            padding: 0.7rem 1.3rem; border-radius: 999px; border: 1.5px solid var(--ink);
+            background: var(--ink); color: var(--bg);
+            transition: transform 0.12s, opacity 0.15s;
+        }
+        button:hover { opacity: 0.88; }
+        button:active { transform: scale(0.97); }
+        button.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+
+        .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1rem; }
+        .chart-title { font-size: 1rem; font-weight: 600; }
+        .data-status { font-size: 0.8rem; color: var(--muted); }
+        #co2Chart { display: block; width: 100%; margin-top: 1rem; touch-action: pan-y; }
+        #co2Chart text { font-family: inherit; fill: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+        #co2Chart .mark-label { fill: var(--ink); font-weight: 600; font-size: 12px; }
+        #co2Chart .rise-label { fill: var(--warm); font-weight: 800; font-size: 15px; }
+
+        .about { margin-top: 2.6rem; }
+        details { border-top: 1px solid var(--line); }
+        details:last-of-type { border-bottom: 1px solid var(--line); }
+        summary {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.05rem 0; font-size: 1.02rem; font-weight: 600; cursor: pointer; list-style: none;
+        }
+        summary::-webkit-details-marker { display: none; }
+        summary::after { content: '+'; font-size: 1.3rem; font-weight: 400; color: var(--muted); transition: transform 0.2s; }
+        details[open] summary::after { transform: rotate(45deg); }
+        details p { padding-bottom: 1.1rem; color: var(--muted); font-size: 0.96rem; max-width: 62ch; }
+        details p + p { margin-top: -0.3rem; }
+        a { color: inherit; text-decoration-color: var(--line); text-underline-offset: 3px; }
+        a:hover { text-decoration-color: currentColor; }
+
+        footer { margin-top: 2.6rem; font-size: 0.85rem; color: var(--muted); }
+        footer strong { color: var(--ink); font-weight: 600; }
+
+        .toast {
+            position: fixed; left: 50%; bottom: 1.6rem; transform: translate(-50%, 1rem);
+            padding: 0.6rem 1.1rem; border-radius: 999px; background: var(--ink); color: var(--bg);
+            font-size: 0.9rem; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+        @media (max-width: 420px) {
+            .stat + .stat { padding-left: 0.7rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stripes"></div>
+    <main>
+        <h1>Your CO₂ Age</h1>
+        <p class="lead">Discover how atmospheric CO₂ has increased during your lifetime</p>
+
+        <div class="born">
+            <label for="birthMonth">I was born in</label>
+            <select id="birthMonth" aria-label="Birth month">
+                <option value="" selected disabled>Month</option>
+            </select>
+            <select id="birthYear" aria-label="Birth year">
+                <option value="" selected disabled>Year</option>
+            </select>
+        </div>
+
+        <section class="card result" id="results" aria-live="polite" hidden>
+            <div class="label">Your CO₂ Age is</div>
+            <div class="age"><span id="co2AgeValue"></span><small>ppm</small></div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value" id="birthCO2Display"></div>
+                    <div class="stat-label">CO₂ at birth (ppm)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="currentCO2Display"></div>
+                    <div class="stat-label">Current CO₂ (ppm)</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value" id="increasePercentDisplay"></div>
+                    <div class="stat-label">Percent increase</div>
+                </div>
+            </div>
+            <p class="note" id="iceCoreNote" hidden>Your CO₂ age is based on Antarctic ice core data, which provides a record of past CO₂ levels from air bubbles trapped in the ice.</p>
+            <div class="actions">
+                <button type="button" id="shareBtn">Share your CO₂ age</button>
+                <button type="button" class="ghost" id="copyBtn">Copy link</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="chart-head">
+                <div class="chart-title">Atmospheric CO₂ since 1958 · The Keeling Curve</div>
+                <div class="data-status" id="dataStatus"></div>
+            </div>
+            <svg id="co2Chart" role="img" aria-label="Monthly atmospheric CO2 at Mauna Loa Observatory since 1958"></svg>
+        </section>
+
+        <section class="about">
+            <details>
+                <summary>Understanding your CO₂ age</summary>
+                <p>Your "CO₂ age" represents how much atmospheric carbon dioxide has increased during your lifetime. When you were born, the atmosphere contained a specific concentration of CO₂, measured in parts per million (ppm). Since then, human activities, primarily fossil fuel burning, have added more and more CO₂ to the atmosphere.</p>
+                <p>CO₂ age is not a one-to-one function. Due to the seasonal fluctuations in atmospheric CO₂, people born months or even years apart can have similar CO₂ ages.</p>
+            </details>
+            <details>
+                <summary>The seasonal CO₂ cycle</summary>
+                <p>The Keeling Curve shows a distinctive "sawtooth" pattern each year, on top of a steadily increasing baseline. In spring and summer, plants in the Northern Hemisphere photosynthesize and absorb large amounts of CO₂ from the atmosphere. In fall and winter, plant respiration and microbial decomposition release stored carbon back to the atmosphere. At Mauna Loa, CO₂ peaks in May and is lowest in September or October.</p>
+            </details>
+            <details>
+                <summary>About the Keeling Curve and the data</summary>
+                <p>The Keeling Curve is based on continuous measurements taken at the Mauna Loa Observatory in Hawaii from 1958 to the present day. It is named after Dr. Charles David Keeling, who started the monitoring program. The measurements show a steady increase from <span id="firstCO2Text"></span> ppm in March 1958 to <span id="latestCO2Text"></span> ppm in <span id="latestDateText"></span>.</p>
+                <p>Monthly data come from the <a href="https://gml.noaa.gov/ccgg/trends/mlo.html" target="_blank" rel="noopener">NOAA Global Monitoring Laboratory</a>, which measures CO₂ at Mauna Loa in parallel with the <a href="https://scrippsco2.ucsd.edu" target="_blank" rel="noopener">Scripps CO₂ Program</a> (<a href="https://keelingcurve.ucsd.edu" target="_blank" rel="noopener">keelingcurve.ucsd.edu</a>). Values before 1958 come from Antarctic ice cores.</p>
+            </details>
+        </section>
+
+        <footer>
+            <p><strong>What's your CO₂ age?</strong> www.yourco2age.com · #CO2Age #ClimateChange</p>
+        </footer>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+        // Complete CO2 data with monthly measurements for every year from 1958 onward
+        // and annual ice core data for 1900-1957
+        const co2Data = {
+            // Ice core data (annual averages) 1900-1957 - NASA GISS data
+            1900: [295.7, 295.7, 295.7, 295.7, 295.7, 295.7, 295.7, 295.7, 295.7, 295.7, 295.7, 295.7],
+            1901: [296.2, 296.2, 296.2, 296.2, 296.2, 296.2, 296.2, 296.2, 296.2, 296.2, 296.2, 296.2],
+            1902: [296.6, 296.6, 296.6, 296.6, 296.6, 296.6, 296.6, 296.6, 296.6, 296.6, 296.6, 296.6],
+            1903: [297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0, 297.0],
+            1904: [297.5, 297.5, 297.5, 297.5, 297.5, 297.5, 297.5, 297.5, 297.5, 297.5, 297.5, 297.5],
+            1905: [298.0, 298.0, 298.0, 298.0, 298.0, 298.0, 298.0, 298.0, 298.0, 298.0, 298.0, 298.0],
+            1906: [298.4, 298.4, 298.4, 298.4, 298.4, 298.4, 298.4, 298.4, 298.4, 298.4, 298.4, 298.4],
+            1907: [298.8, 298.8, 298.8, 298.8, 298.8, 298.8, 298.8, 298.8, 298.8, 298.8, 298.8, 298.8],
+            1908: [299.3, 299.3, 299.3, 299.3, 299.3, 299.3, 299.3, 299.3, 299.3, 299.3, 299.3, 299.3],
+            1909: [299.7, 299.7, 299.7, 299.7, 299.7, 299.7, 299.7, 299.7, 299.7, 299.7, 299.7, 299.7],
+            1910: [300.1, 300.1, 300.1, 300.1, 300.1, 300.1, 300.1, 300.1, 300.1, 300.1, 300.1, 300.1],
+            1911: [300.6, 300.6, 300.6, 300.6, 300.6, 300.6, 300.6, 300.6, 300.6, 300.6, 300.6, 300.6],
+            1912: [301.0, 301.0, 301.0, 301.0, 301.0, 301.0, 301.0, 301.0, 301.0, 301.0, 301.0, 301.0],
+            1913: [301.3, 301.3, 301.3, 301.3, 301.3, 301.3, 301.3, 301.3, 301.3, 301.3, 301.3, 301.3],
+            1914: [301.4, 301.4, 301.4, 301.4, 301.4, 301.4, 301.4, 301.4, 301.4, 301.4, 301.4, 301.4],
+            1915: [301.6, 301.6, 301.6, 301.6, 301.6, 301.6, 301.6, 301.6, 301.6, 301.6, 301.6, 301.6],
+            1916: [302.0, 302.0, 302.0, 302.0, 302.0, 302.0, 302.0, 302.0, 302.0, 302.0, 302.0, 302.0],
+            1917: [302.4, 302.4, 302.4, 302.4, 302.4, 302.4, 302.4, 302.4, 302.4, 302.4, 302.4, 302.4],
+            1918: [302.8, 302.8, 302.8, 302.8, 302.8, 302.8, 302.8, 302.8, 302.8, 302.8, 302.8, 302.8],
+            1919: [303.0, 303.0, 303.0, 303.0, 303.0, 303.0, 303.0, 303.0, 303.0, 303.0, 303.0, 303.0],
+            1920: [303.4, 303.4, 303.4, 303.4, 303.4, 303.4, 303.4, 303.4, 303.4, 303.4, 303.4, 303.4],
+            1921: [303.7, 303.7, 303.7, 303.7, 303.7, 303.7, 303.7, 303.7, 303.7, 303.7, 303.7, 303.7],
+            1922: [304.1, 304.1, 304.1, 304.1, 304.1, 304.1, 304.1, 304.1, 304.1, 304.1, 304.1, 304.1],
+            1923: [304.5, 304.5, 304.5, 304.5, 304.5, 304.5, 304.5, 304.5, 304.5, 304.5, 304.5, 304.5],
+            1924: [304.9, 304.9, 304.9, 304.9, 304.9, 304.9, 304.9, 304.9, 304.9, 304.9, 304.9, 304.9],
+            1925: [305.3, 305.3, 305.3, 305.3, 305.3, 305.3, 305.3, 305.3, 305.3, 305.3, 305.3, 305.3],
+            1926: [305.8, 305.8, 305.8, 305.8, 305.8, 305.8, 305.8, 305.8, 305.8, 305.8, 305.8, 305.8],
+            1927: [306.2, 306.2, 306.2, 306.2, 306.2, 306.2, 306.2, 306.2, 306.2, 306.2, 306.2, 306.2],
+            1928: [306.6, 306.6, 306.6, 306.6, 306.6, 306.6, 306.6, 306.6, 306.6, 306.6, 306.6, 306.6],
+            1929: [307.2, 307.2, 307.2, 307.2, 307.2, 307.2, 307.2, 307.2, 307.2, 307.2, 307.2, 307.2],
+            1930: [307.5, 307.5, 307.5, 307.5, 307.5, 307.5, 307.5, 307.5, 307.5, 307.5, 307.5, 307.5],
+            1931: [308.0, 308.0, 308.0, 308.0, 308.0, 308.0, 308.0, 308.0, 308.0, 308.0, 308.0, 308.0],
+            1932: [308.3, 308.3, 308.3, 308.3, 308.3, 308.3, 308.3, 308.3, 308.3, 308.3, 308.3, 308.3],
+            1933: [308.9, 308.9, 308.9, 308.9, 308.9, 308.9, 308.9, 308.9, 308.9, 308.9, 308.9, 308.9],
+            1934: [309.3, 309.3, 309.3, 309.3, 309.3, 309.3, 309.3, 309.3, 309.3, 309.3, 309.3, 309.3],
+            1935: [309.7, 309.7, 309.7, 309.7, 309.7, 309.7, 309.7, 309.7, 309.7, 309.7, 309.7, 309.7],
+            1936: [310.1, 310.1, 310.1, 310.1, 310.1, 310.1, 310.1, 310.1, 310.1, 310.1, 310.1, 310.1],
+            1937: [310.6, 310.6, 310.6, 310.6, 310.6, 310.6, 310.6, 310.6, 310.6, 310.6, 310.6, 310.6],
+            1938: [311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0],
+            1939: [311.2, 311.2, 311.2, 311.2, 311.2, 311.2, 311.2, 311.2, 311.2, 311.2, 311.2, 311.2],
+            1940: [311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3],
+            1941: [311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0, 311.0],
+            1942: [310.7, 310.7, 310.7, 310.7, 310.7, 310.7, 310.7, 310.7, 310.7, 310.7, 310.7, 310.7],
+            1943: [310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5],
+            1944: [310.2, 310.2, 310.2, 310.2, 310.2, 310.2, 310.2, 310.2, 310.2, 310.2, 310.2, 310.2],
+            1945: [310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3],
+            1946: [310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3, 310.3],
+            1947: [310.4, 310.4, 310.4, 310.4, 310.4, 310.4, 310.4, 310.4, 310.4, 310.4, 310.4, 310.4],
+            1948: [310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5, 310.5],
+            1949: [310.9, 310.9, 310.9, 310.9, 310.9, 310.9, 310.9, 310.9, 310.9, 310.9, 310.9, 310.9],
+            1950: [311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3, 311.3],
+            1951: [311.8, 311.8, 311.8, 311.8, 311.8, 311.8, 311.8, 311.8, 311.8, 311.8, 311.8, 311.8],
+            1952: [312.2, 312.2, 312.2, 312.2, 312.2, 312.2, 312.2, 312.2, 312.2, 312.2, 312.2, 312.2],
+            1953: [312.6, 312.6, 312.6, 312.6, 312.6, 312.6, 312.6, 312.6, 312.6, 312.6, 312.6, 312.6],
+            1954: [313.2, 313.2, 313.2, 313.2, 313.2, 313.2, 313.2, 313.2, 313.2, 313.2, 313.2, 313.2],
+            1955: [313.7, 313.7, 313.7, 313.7, 313.7, 313.7, 313.7, 313.7, 313.7, 313.7, 313.7, 313.7],
+            1956: [314.3, 314.3, 314.3, 314.3, 314.3, 314.3, 314.3, 314.3, 314.3, 314.3, 314.3, 314.3],
+            1957: [314.8, 314.8, 314.8, 314.8, 314.8, 314.8, 314.8, 314.8, 314.8, 314.8, 314.8, 314.8],
+            // Mauna Loa data (monthly measurements) 1958-2026, saved copy of the NOAA GML record
+            1958: [315.71, 315.71, 315.71, 317.45, 317.51, 317.27, 315.87, 314.93, 313.21, 312.42, 313.33, 314.67],
+            1959: [315.58, 316.49, 316.65, 317.72, 318.29, 318.15, 316.54, 314.80, 313.84, 313.33, 314.81, 315.58],
+            1960: [316.43, 316.98, 317.58, 319.03, 320.03, 319.58, 318.18, 315.90, 314.17, 313.83, 315.00, 316.19],
+            1961: [316.89, 317.70, 318.54, 319.48, 320.58, 319.77, 318.56, 316.79, 314.99, 315.31, 316.10, 317.01],
+            1962: [317.94, 318.55, 319.68, 320.57, 321.02, 320.62, 319.61, 317.40, 316.24, 315.42, 316.69, 317.70],
+            1963: [318.74, 319.07, 319.86, 321.38, 322.24, 321.49, 319.74, 317.77, 316.21, 315.99, 317.07, 318.35],
+            1964: [319.57, 320.04, 320.75, 321.84, 322.25, 321.89, 320.44, 318.69, 316.71, 316.87, 317.68, 318.71],
+            1965: [319.44, 320.44, 320.89, 322.14, 322.17, 321.87, 321.21, 318.87, 317.82, 317.30, 318.87, 319.42],
+            1966: [320.62, 321.60, 322.39, 323.70, 324.08, 323.75, 322.37, 320.36, 318.64, 318.10, 319.78, 321.02],
+            1967: [322.33, 322.50, 323.03, 324.41, 325.00, 324.09, 322.54, 320.92, 319.25, 319.39, 320.73, 321.96],
+            1968: [322.57, 323.15, 323.89, 325.02, 325.57, 325.36, 324.14, 322.11, 320.33, 320.25, 321.32, 322.89],
+            1969: [324.00, 324.41, 325.63, 326.66, 327.38, 326.71, 325.88, 323.66, 322.38, 321.78, 322.85, 324.11],
+            1970: [325.06, 325.99, 326.93, 328.13, 328.08, 327.67, 326.34, 324.68, 323.10, 323.06, 324.01, 325.13],
+            1971: [326.17, 326.69, 327.18, 327.78, 328.93, 328.57, 327.36, 325.43, 323.36, 323.56, 324.80, 326.01],
+            1972: [326.77, 327.63, 327.75, 329.72, 330.07, 329.09, 328.04, 326.32, 324.84, 325.20, 326.50, 327.55],
+            1973: [328.55, 329.57, 330.30, 331.50, 332.48, 332.07, 330.87, 329.31, 327.52, 327.19, 328.17, 328.65],
+            1974: [329.36, 330.71, 331.49, 332.65, 333.19, 332.20, 331.07, 329.15, 327.33, 327.27, 328.31, 329.58],
+            1975: [330.73, 331.46, 331.94, 333.11, 333.95, 333.42, 331.97, 329.95, 328.49, 328.36, 329.38, 330.77],
+            1976: [331.56, 332.74, 333.36, 334.74, 334.72, 333.97, 333.08, 330.68, 328.96, 328.72, 330.16, 331.62],
+            1977: [332.68, 333.17, 334.96, 336.14, 336.93, 336.17, 334.89, 332.56, 331.29, 331.28, 332.46, 333.60],
+            1978: [334.94, 335.26, 336.66, 337.69, 338.02, 338.01, 336.50, 334.42, 332.36, 332.45, 333.76, 334.91],
+            1979: [336.14, 336.69, 338.27, 338.82, 339.24, 339.26, 337.54, 335.72, 333.97, 334.24, 335.32, 336.81],
+            1980: [337.90, 338.34, 340.07, 340.93, 341.45, 341.36, 339.45, 337.67, 336.25, 336.14, 337.30, 338.29],
+            1981: [339.29, 340.55, 341.63, 342.60, 343.04, 342.54, 340.82, 338.48, 336.95, 337.05, 338.57, 339.91],
+            1982: [340.93, 341.76, 342.78, 343.96, 344.77, 343.88, 342.42, 340.24, 338.37, 338.41, 339.44, 340.78],
+            1983: [341.57, 342.78, 343.37, 345.40, 346.14, 345.76, 344.32, 342.51, 340.46, 340.53, 341.79, 343.20],
+            1984: [344.21, 344.92, 345.68, 347.37, 347.77, 347.16, 345.79, 343.74, 341.59, 341.86, 343.31, 345.00],
+            1985: [345.48, 346.41, 347.91, 348.66, 349.28, 348.65, 346.90, 345.26, 343.47, 343.35, 344.73, 346.12],
+            1986: [346.78, 347.48, 348.25, 349.86, 350.52, 349.98, 348.25, 346.17, 345.48, 344.82, 346.22, 347.48],
+            1987: [348.73, 348.92, 349.81, 351.40, 352.15, 351.58, 350.21, 348.20, 346.66, 346.72, 348.08, 349.28],
+            1988: [350.51, 351.70, 352.50, 353.67, 354.35, 353.88, 352.80, 350.49, 348.97, 349.37, 350.42, 351.62],
+            1989: [353.07, 353.43, 354.08, 355.72, 355.95, 355.44, 354.05, 351.84, 350.09, 350.33, 351.55, 352.91],
+            1990: [353.86, 355.10, 355.75, 356.38, 357.38, 356.39, 354.89, 353.06, 351.38, 351.69, 353.14, 354.41],
+            1991: [354.93, 355.82, 357.33, 358.77, 359.23, 358.23, 356.30, 353.97, 352.34, 352.43, 353.89, 355.21],
+            1992: [356.34, 357.21, 357.97, 359.22, 359.71, 359.44, 357.15, 354.99, 353.01, 353.40, 354.42, 355.68],
+            1993: [357.10, 357.42, 358.59, 359.39, 360.30, 359.64, 357.45, 355.76, 354.14, 354.22, 355.53, 357.03],
+            1994: [358.36, 359.04, 360.11, 361.36, 361.78, 360.94, 359.51, 357.59, 355.86, 356.21, 357.65, 359.10],
+            1995: [360.04, 361.00, 361.98, 363.44, 363.83, 363.33, 361.78, 359.33, 358.32, 358.14, 359.61, 360.82],
+            1996: [362.20, 363.36, 364.28, 364.69, 365.25, 365.06, 363.69, 361.55, 359.69, 359.72, 361.04, 362.39],
+            1997: [363.24, 364.21, 364.65, 366.48, 366.77, 365.73, 364.46, 362.40, 360.44, 360.97, 362.65, 364.51],
+            1998: [365.39, 366.10, 367.36, 368.79, 369.56, 369.13, 367.98, 366.10, 364.16, 364.54, 365.67, 367.30],
+            1999: [368.35, 369.28, 369.84, 371.15, 371.12, 370.46, 369.61, 367.06, 364.95, 365.52, 366.88, 368.26],
+            2000: [369.45, 369.71, 370.75, 371.98, 371.74, 371.87, 370.02, 368.27, 367.15, 367.18, 368.53, 369.83],
+            2001: [370.76, 371.69, 372.63, 373.55, 374.03, 373.40, 371.68, 369.78, 368.34, 368.61, 369.94, 371.42],
+            2002: [372.70, 373.37, 374.29, 375.19, 375.93, 375.69, 374.16, 372.03, 370.92, 370.73, 372.43, 373.98],
+            2003: [375.07, 375.82, 376.64, 377.92, 378.78, 378.46, 376.88, 374.57, 373.34, 373.31, 374.84, 376.17],
+            2004: [377.17, 378.05, 379.06, 380.54, 380.80, 379.87, 377.65, 376.17, 374.43, 374.63, 376.33, 377.68],
+            2005: [378.63, 379.91, 380.95, 382.48, 382.64, 382.40, 380.93, 378.93, 376.89, 377.20, 378.54, 380.30],
+            2006: [381.58, 382.40, 382.86, 384.80, 385.22, 384.24, 382.65, 380.60, 379.04, 379.33, 380.35, 382.02],
+            2007: [383.10, 384.12, 384.81, 386.73, 386.78, 386.33, 384.73, 382.24, 381.20, 381.37, 382.70, 384.19],
+            2008: [385.78, 386.06, 386.28, 387.33, 388.78, 387.99, 386.61, 384.32, 383.41, 383.22, 384.41, 385.79],
+            2009: [387.17, 387.70, 389.04, 389.76, 390.36, 389.70, 388.24, 386.29, 384.95, 384.64, 386.23, 387.63],
+            2010: [388.91, 390.41, 391.37, 392.67, 393.21, 392.38, 390.41, 388.54, 387.03, 387.43, 388.87, 389.99],
+            2011: [391.50, 392.05, 392.80, 393.44, 394.41, 393.95, 392.72, 390.33, 389.28, 389.19, 390.48, 392.06],
+            2012: [393.31, 394.04, 394.59, 396.38, 396.93, 395.91, 394.56, 392.59, 391.32, 391.27, 393.20, 394.57],
+            2013: [395.78, 397.03, 397.66, 398.64, 400.02, 398.81, 397.51, 395.39, 393.72, 393.90, 395.36, 397.03],
+            2014: [398.04, 398.27, 399.91, 401.51, 401.96, 401.43, 399.27, 397.18, 395.54, 396.17, 397.40, 399.08],
+            2015: [400.18, 400.55, 401.74, 403.35, 404.15, 402.97, 401.46, 399.11, 397.82, 398.49, 400.27, 402.06],
+            2016: [402.73, 404.25, 405.06, 407.60, 407.90, 406.99, 404.59, 402.45, 401.23, 401.79, 403.72, 404.64],
+            2017: [406.36, 406.66, 407.54, 409.22, 409.89, 409.08, 407.33, 405.32, 403.57, 403.82, 405.31, 407.00],
+            2018: [408.15, 408.52, 409.59, 410.45, 411.44, 410.99, 408.90, 407.16, 405.71, 406.19, 408.21, 409.27],
+            2019: [411.03, 411.96, 412.18, 413.54, 414.86, 414.15, 411.96, 410.17, 408.76, 408.74, 410.47, 411.97],
+            2020: [413.59, 414.32, 414.72, 416.42, 417.28, 416.58, 414.58, 412.75, 411.50, 411.49, 413.10, 414.23],
+            2021: [415.49, 416.72, 417.61, 419.01, 419.09, 418.93, 416.90, 414.42, 413.26, 413.90, 414.97, 416.67],
+            2022: [418.13, 419.24, 418.76, 420.19, 420.97, 420.94, 418.85, 417.15, 415.91, 415.74, 417.47, 418.99],
+            2023: [419.48, 420.31, 420.99, 423.35, 424.00, 423.68, 421.83, 419.68, 418.50, 418.82, 420.46, 421.86],
+            2024: [422.80, 424.55, 425.38, 426.51, 426.90, 426.91, 425.55, 422.99, 422.03, 422.38, 423.85, 425.40],
+            2025: [426.65, 427.09, 428.15, 429.64, 430.51, 429.61, 427.87, 425.48, 424.37, 424.87, 426.46, 427.49],
+            2026: [428.62, 429.35, 430.15, 431.12, 432.34, 431.43, 429.13, 427.55, 426.07, 426.69, 426.69, 426.69]
+        };
+
+        // Most recent month in the Mauna Loa record; replaced when live NOAA GML data loads
+        let latestYear = 2026;
+        let latestMonth = 10;
+        const monthNamesFull = ['January', 'February', 'March', 'April', 'May', 'June',
+                                'July', 'August', 'September', 'October', 'November', 'December'];
+        const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+        let userBirthYear = null;
+        let userBirthMonth = null;
+
+        const monthSelect = document.getElementById('birthMonth');
+        const yearSelect = document.getElementById('birthYear');
+        const chart = document.getElementById('co2Chart');
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+
+        function svgEl(name, attributes, text) {
+            const el = document.createElementNS(SVG_NS, name);
+            for (const key in attributes) el.setAttribute(key, attributes[key]);
+            if (text !== undefined) el.textContent = text;
+            return el;
+        }
+
+        function latestCO2() {
+            return co2Data[latestYear][latestMonth - 1];
+        }
+
+        // Monthly Mauna Loa points; the record begins in March 1958
+        function monthlyRecord() {
+            const points = [];
+            for (let year = 1958; year <= latestYear; year++) {
+                for (let month = 1; month <= 12; month++) {
+                    if (year === 1958 && month < 3) continue;
+                    if (year === latestYear && month > latestMonth) break;
+                    points.push({year: year, month: month, t: year + (month - 0.5) / 12, co2: co2Data[year][month - 1]});
+                }
+            }
+            return points;
+        }
+
+        // ---------- Birth date inputs ----------
+        function fillSelects() {
+            if (monthSelect.options.length === 1) {
+                monthNamesFull.forEach((name, i) => monthSelect.add(new Option(name, i + 1)));
+            }
+            const chosenYear = yearSelect.value;
+            while (yearSelect.options.length > 1) yearSelect.remove(1);
+            for (let year = latestYear; year >= 1900; year--) yearSelect.add(new Option(year, year));
+            yearSelect.value = chosenYear;
+        }
+
+        // Months NOAA has not published yet cannot be chosen
+        function limitMonths() {
+            const inLatestYear = parseInt(yearSelect.value) === latestYear;
+            for (const option of monthSelect.options) {
+                if (option.value === '') continue;
+                option.disabled = inLatestYear && parseInt(option.value) > latestMonth;
+            }
+            if (monthSelect.selectedOptions[0].disabled && monthSelect.value !== '') monthSelect.value = '';
+        }
+
+        // ---------- Result ----------
+        function animateNumber(el, value) {
+            const text = v => '+' + v.toFixed(1);
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                el.textContent = text(value);
+                return;
+            }
+            const start = performance.now();
+            const duration = 700;
+            el.textContent = text(0);
+            function frame(now) {
+                const progress = Math.min(Math.max((now - start) / duration, 0), 1);
+                el.textContent = text(value * (1 - Math.pow(1 - progress, 3)));
+                if (progress < 1) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+            // Browsers pause animation frames in background tabs, so the final value is also set on a timer
+            setTimeout(() => { el.textContent = text(value); }, duration + 50);
+        }
+
+        function calculateCO2Age(animate) {
+            const results = document.getElementById('results');
+            if (yearSelect.value === '' || monthSelect.value === '') {
+                userBirthYear = null;
+                userBirthMonth = null;
+                results.hidden = true;
+                drawChart();
+                return;
+            }
+            userBirthYear = parseInt(yearSelect.value);
+            userBirthMonth = parseInt(monthSelect.value);
+
+            const birthCO2 = co2Data[userBirthYear][userBirthMonth - 1];
+            const currentCO2 = latestCO2();
+            const totalIncrease = currentCO2 - birthCO2;
+            const percentIncrease = (currentCO2 - birthCO2) / birthCO2 * 100;
+
+            const ageEl = document.getElementById('co2AgeValue');
+            if (animate) animateNumber(ageEl, totalIncrease);
+            else ageEl.textContent = '+' + totalIncrease.toFixed(1);
+            document.getElementById('birthCO2Display').textContent = birthCO2.toFixed(1);
+            document.getElementById('currentCO2Display').textContent = currentCO2.toFixed(1);
+            document.getElementById('increasePercentDisplay').textContent = '+' + percentIncrease.toFixed(1) + '%';
+            document.getElementById('iceCoreNote').hidden = userBirthYear >= 1958;
+            results.hidden = false;
+            drawChart();
+        }
+
+        // ---------- Chart ----------
+        function chartYMax() {
+            let maxCO2 = 0;
+            for (let year = 1958; year <= latestYear; year++) maxCO2 = Math.max(maxCO2, ...co2Data[year]);
+            return Math.ceil((maxCO2 + 5) / 20) * 20;
+        }
+
+        function drawChart() {
+            const hasBirth = userBirthYear !== null;
+            const width = Math.round(chart.getBoundingClientRect().width);
+            const height = Math.round(Math.max(260, Math.min(width * 0.58, 400)));
+            const margin = {top: 22, right: hasBirth ? 74 : 12, bottom: 26, left: 34};
+            chart.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+            chart.setAttribute('height', height);
+            chart.innerHTML = '';
+
+            const record = monthlyRecord();
+            const last = record[record.length - 1];
+            const tMin = hasBirth && userBirthYear < 1958 ? userBirthYear : 1958;
+            const tMax = last.t + (hasBirth ? 0.4 : 1.5);
+            const yMin = 270;
+            const yMax = chartYMax();
+            const x = t => margin.left + (t - tMin) / (tMax - tMin) * (width - margin.left - margin.right);
+            const y = co2 => height - margin.bottom - (co2 - yMin) / (yMax - yMin) * (height - margin.top - margin.bottom);
+
+            // Line color follows the CO2 level, from blue at the 1958 level to red at today's
+            const defs = svgEl('defs', {});
+            const gradient = svgEl('linearGradient', {id: 'co2Gradient', gradientUnits: 'userSpaceOnUse', x1: 0, y1: y(315), x2: 0, y2: y(last.co2)});
+            gradient.appendChild(svgEl('stop', {offset: 0, 'stop-color': '#2171b5'}));
+            gradient.appendChild(svgEl('stop', {offset: 0.55, 'stop-color': '#9e6a9a'}));
+            gradient.appendChild(svgEl('stop', {offset: 1, 'stop-color': '#de2d26'}));
+            defs.appendChild(gradient);
+            chart.appendChild(defs);
+
+            for (let co2 = 280; co2 <= yMax; co2 += 40) {
+                chart.appendChild(svgEl('line', {x1: margin.left, x2: width - margin.right, y1: y(co2), y2: y(co2),
+                                                 stroke: 'var(--line)', 'stroke-dasharray': co2 === 280 ? '4 4' : ''}));
+                chart.appendChild(svgEl('text', {x: margin.left - 8, y: y(co2) + 4, 'text-anchor': 'end'}, co2));
+            }
+            chart.appendChild(svgEl('text', {x: margin.left + 4, y: y(280) - 6}, 'Pre-industrial CO₂ level (280 ppm)'));
+
+            const yearStep = tMax - tMin > 90 || width < 420 ? 20 : 10;
+            for (let year = Math.ceil(tMin / yearStep) * yearStep; year <= tMax; year += yearStep) {
+                chart.appendChild(svgEl('text', {x: x(year), y: height - 6, 'text-anchor': 'middle'}, year));
+            }
+
+            // Ice core years, shown only when the birth year is before the Mauna Loa record
+            const iceCore = [];
+            for (let year = tMin; year < 1958; year++) iceCore.push({year: year, t: year + 0.5, co2: co2Data[year][0]});
+            if (iceCore.length > 0) {
+                const icePath = iceCore.concat([record[0]]).map((p, i) => (i === 0 ? 'M' : 'L') + x(p.t).toFixed(1) + ' ' + y(p.co2).toFixed(1)).join(' ');
+                chart.appendChild(svgEl('path', {d: icePath, fill: 'none', stroke: '#2171b5', 'stroke-width': 1.8, 'stroke-dasharray': '5 4'}));
+                chart.appendChild(svgEl('text', {x: x(iceCore[0].t) + 6, y: y(iceCore[0].co2) + 18}, 'Ice cores'));
+            }
+
+            const linePath = record.map((p, i) => (i === 0 ? 'M' : 'L') + x(p.t).toFixed(1) + ' ' + y(p.co2).toFixed(1)).join(' ');
+            chart.appendChild(svgEl('path', {d: linePath, fill: 'none', stroke: 'url(#co2Gradient)', 'stroke-width': 1.8, 'stroke-linejoin': 'round'}));
+
+            if (hasBirth) {
+                const birthT = userBirthYear < 1958 ? userBirthYear + 0.5 : Math.max(userBirthYear + (userBirthMonth - 0.5) / 12, record[0].t);
+                const birthCO2 = co2Data[userBirthYear][userBirthMonth - 1];
+                const riseX = x(last.t) + 16;
+
+                // Birth level carried across to today, and the rise since then
+                chart.appendChild(svgEl('line', {x1: x(birthT), x2: riseX, y1: y(birthCO2), y2: y(birthCO2), stroke: 'var(--muted)', 'stroke-dasharray': '3 4'}));
+                chart.appendChild(svgEl('line', {x1: riseX, x2: riseX, y1: y(birthCO2), y2: y(last.co2), stroke: 'var(--warm)', 'stroke-width': 2.5, 'stroke-linecap': 'round'}));
+                chart.appendChild(svgEl('path', {d: 'M' + (riseX - 5) + ' ' + (y(last.co2) + 7) + ' L' + riseX + ' ' + y(last.co2) + ' L' + (riseX + 5) + ' ' + (y(last.co2) + 7),
+                                                 fill: 'none', stroke: 'var(--warm)', 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}));
+                const riseMid = (y(birthCO2) + y(last.co2)) / 2;
+                chart.appendChild(svgEl('text', {x: riseX + 9, y: riseMid + 2, class: 'rise-label'}, '+' + (last.co2 - birthCO2).toFixed(1)));
+                chart.appendChild(svgEl('text', {x: riseX + 9, y: riseMid + 17}, 'ppm'));
+
+                chart.appendChild(svgEl('circle', {cx: x(birthT), cy: y(birthCO2), r: 5.5, fill: '#2171b5', stroke: 'var(--surface)', 'stroke-width': 2}));
+                const birthLabelX = Math.max(x(birthT), margin.left + 34);
+                chart.appendChild(svgEl('text', {x: birthLabelX, y: y(birthCO2) - 12, 'text-anchor': 'middle', class: 'mark-label'},
+                                        monthNamesShort[userBirthMonth - 1] + ' ' + userBirthYear));
+            }
+            chart.appendChild(svgEl('circle', {cx: x(last.t), cy: y(last.co2), r: 5.5, fill: '#de2d26', stroke: 'var(--surface)', 'stroke-width': 2}));
+            chart.appendChild(svgEl('text', {x: x(last.t) - 4, y: y(last.co2) - 12, 'text-anchor': 'end', class: 'mark-label'},
+                                    monthNamesShort[last.month - 1] + ' ' + last.year));
+
+            // Reading values off the curve
+            const focus = svgEl('g', {visibility: 'hidden', 'pointer-events': 'none'});
+            const focusLine = svgEl('line', {y1: margin.top, y2: height - margin.bottom, stroke: 'var(--muted)', 'stroke-width': 1});
+            const focusDot = svgEl('circle', {r: 4.5, fill: 'var(--ink)', stroke: 'var(--surface)', 'stroke-width': 2});
+            const focusBox = svgEl('rect', {height: 24, rx: 6, fill: 'var(--ink)'});
+            const focusText = svgEl('text', {'text-anchor': 'middle', style: 'fill: var(--bg); font-weight: 600'});
+            [focusLine, focusDot, focusBox, focusText].forEach(el => focus.appendChild(el));
+            chart.appendChild(focus);
+
+            const points = iceCore.concat(record);
+            chart.onpointermove = event => {
+                const t = tMin + (event.clientX - chart.getBoundingClientRect().left - margin.left) / (width - margin.left - margin.right) * (tMax - tMin);
+                let nearest = points[0];
+                for (const p of points) if (Math.abs(p.t - t) < Math.abs(nearest.t - t)) nearest = p;
+                const label = (nearest.month ? monthNamesShort[nearest.month - 1] + ' ' : '') + nearest.year + ' · ' + nearest.co2.toFixed(1) + ' ppm';
+                const boxWidth = label.length * 6.6 + 18;
+                const boxX = Math.min(Math.max(x(nearest.t) - boxWidth / 2, 2), width - boxWidth - 2);
+                focusLine.setAttribute('x1', x(nearest.t));
+                focusLine.setAttribute('x2', x(nearest.t));
+                focusDot.setAttribute('cx', x(nearest.t));
+                focusDot.setAttribute('cy', y(nearest.co2));
+                focusBox.setAttribute('x', boxX);
+                focusBox.setAttribute('y', 0);
+                focusBox.setAttribute('width', boxWidth);
+                focusText.setAttribute('x', boxX + boxWidth / 2);
+                focusText.setAttribute('y', 16);
+                focusText.textContent = label;
+                focus.setAttribute('visibility', 'visible');
+            };
+            chart.onpointerleave = () => focus.setAttribute('visibility', 'hidden');
+        }
+
+        // ---------- Sharing ----------
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2200);
+        }
+
+        // Portrait image (1080 x 1920) drawn directly on a canvas
+        async function makeShareImage() {
+            await document.fonts.ready;
+            const W = 1080;
+            const H = 1920;
+            const canvas = document.createElement('canvas');
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+            const font = (weight, size) => weight + ' ' + size + "px Inter, system-ui, sans-serif";
+
+            const birthCO2 = co2Data[userBirthYear][userBirthMonth - 1];
+            const currentCO2 = latestCO2();
+            const record = monthlyRecord();
+            const last = record[record.length - 1];
+
+            ctx.fillStyle = '#0c121c';
+            ctx.fillRect(0, 0, W, H);
+            const stripeColors = ['#08306b', '#2171b5', '#4292c6', '#6baed6', '#9ecae1', '#c6dbef', '#deebf7', '#fee0d2', '#fcbba1', '#fc9272', '#fb6a4a', '#de2d26'];
+            const stripes = ctx.createLinearGradient(0, 0, W, 0);
+            stripeColors.forEach((color, i) => stripes.addColorStop(i / (stripeColors.length - 1), color));
+            ctx.fillStyle = stripes;
+            ctx.fillRect(0, 0, W, 28);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#9aa5b8';
+            ctx.font = font(600, 40);
+            ctx.fillText('MY CO₂ AGE IS', 90, 300);
+            ctx.fillStyle = '#fb6a4a';
+            ctx.font = font(800, 230);
+            const ageText = '+' + (currentCO2 - birthCO2).toFixed(1);
+            ctx.fillText(ageText, 78, 530);
+            const ageWidth = ctx.measureText(ageText).width;
+            ctx.fillStyle = '#eef1f6';
+            ctx.font = font(600, 72);
+            ctx.fillText('ppm', 78 + ageWidth + 24, 530);
+
+            ctx.fillStyle = '#eef1f6';
+            ctx.font = font(500, 46);
+            ctx.fillText('Atmospheric CO₂ has risen from ' + birthCO2.toFixed(1) + ' ppm', 90, 680);
+            ctx.fillText('when I was born to ' + currentCO2.toFixed(1) + ' ppm today.', 90, 746);
+
+            // Curve
+            const left = 90, right = 990, top = 900, bottom = 1520;
+            const tMin = userBirthYear < 1958 ? userBirthYear : 1958;
+            const tMax = last.t + 0.5;
+            const yMin = 270;
+            const yMax = chartYMax();
+            const x = t => left + (t - tMin) / (tMax - tMin) * (right - left);
+            const y = co2 => bottom - (co2 - yMin) / (yMax - yMin) * (bottom - top);
+
+            ctx.strokeStyle = '#263247';
+            ctx.lineWidth = 2;
+            ctx.fillStyle = '#9aa5b8';
+            ctx.font = font(500, 30);
+            for (let co2 = 280; co2 <= yMax; co2 += 40) {
+                ctx.beginPath();
+                ctx.moveTo(left, y(co2));
+                ctx.lineTo(right, y(co2));
+                ctx.stroke();
+                ctx.fillText(co2 + ' ppm', left, y(co2) - 12);
+            }
+
+            const lineColor = ctx.createLinearGradient(0, y(315), 0, y(last.co2));
+            lineColor.addColorStop(0, '#6baed6');
+            lineColor.addColorStop(1, '#fb6a4a');
+            ctx.strokeStyle = lineColor;
+            ctx.lineWidth = 5;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            let started = false;
+            for (let year = tMin; year < 1958; year++) {
+                if (started) ctx.lineTo(x(year + 0.5), y(co2Data[year][0]));
+                else ctx.moveTo(x(year + 0.5), y(co2Data[year][0]));
+                started = true;
+            }
+            for (const p of record) {
+                if (started) ctx.lineTo(x(p.t), y(p.co2));
+                else ctx.moveTo(x(p.t), y(p.co2));
+                started = true;
+            }
+            ctx.stroke();
+
+            const birthT = userBirthYear < 1958 ? userBirthYear + 0.5 : Math.max(userBirthYear + (userBirthMonth - 0.5) / 12, record[0].t);
+            for (const [t, co2, color] of [[birthT, birthCO2, '#6baed6'], [last.t, last.co2, '#fb6a4a']]) {
+                ctx.beginPath();
+                ctx.arc(x(t), y(co2), 16, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#0c121c';
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#9aa5b8';
+            ctx.font = font(500, 30);
+            ctx.textAlign = 'left';
+            ctx.fillText(String(tMin), left, bottom + 48);
+            ctx.textAlign = 'right';
+            ctx.fillText(String(last.year), right, bottom + 48);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#eef1f6';
+            ctx.font = font(800, 62);
+            ctx.fillText("What's your CO₂ age?", 90, 1720);
+            ctx.fillStyle = '#fb6a4a';
+            ctx.font = font(600, 46);
+            ctx.fillText('www.yourco2age.com', 90, 1792);
+
+            return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        }
+
+        async function shareCO2Age() {
+            const blob = await makeShareImage();
+            const file = new File([blob], 'my-co2-age.png', {type: 'image/png'});
+            const increase = (latestCO2() - co2Data[userBirthYear][userBirthMonth - 1]).toFixed(1);
+            if (navigator.canShare && navigator.canShare({files: [file]})) {
+                // Closing the share sheet without sharing is not an error
+                await navigator.share({files: [file], text: 'My CO₂ age is +' + increase + " ppm. What's yours? https://www.yourco2age.com #CO2Age #ClimateChange"})
+                    .catch(error => { if (error.name !== 'AbortError') throw error; });
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'my-co2-age.png';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+            showToast('Image saved');
+        }
+
+        async function copyWebsiteLink() {
+            await navigator.clipboard.writeText('https://www.yourco2age.com');
+            showToast('Link copied');
+        }
+
+        // ---------- Latest data ----------
+        // Redraw everything that depends on the latest month in the record
+        function showLatestData(statusText) {
+            fillSelects();
+            limitMonths();
+            document.getElementById('firstCO2Text').textContent = Math.round(co2Data[1958][2]);
+            document.getElementById('latestCO2Text').textContent = Math.round(latestCO2());
+            document.getElementById('latestDateText').textContent = monthNamesFull[latestMonth - 1] + ' ' + latestYear;
+            document.getElementById('dataStatus').textContent = statusText;
+            calculateCO2Age(false);
+        }
+
+        // Load the current Mauna Loa monthly record from NOAA GML so the data stay up to date.
+        // If NOAA cannot be reached, the saved record above stays in use and the page says so.
+        const NOAA_MLO_URL = 'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.csv';
+
+        async function loadLiveCO2Data() {
+            const liveData = {};
+            let first = null;
+            let last = null;
+            try {
+                const response = await fetch(NOAA_MLO_URL);
+                if (!response.ok) throw new Error('NOAA GML returned HTTP ' + response.status);
+                const text = await response.text();
+
+                // Data rows: year, month, decimal date, monthly average (ppm), ...
+                for (const line of text.split('\n')) {
+                    if (!/^\d{4},/.test(line)) continue;
+                    const columns = line.split(',');
+                    const record = {year: parseInt(columns[0]), month: parseInt(columns[1]), co2: parseFloat(columns[3])};
+                    if (!(record.co2 > 0)) throw new Error('Unexpected value in NOAA GML file: ' + line);
+                    if (!first) first = record;
+                    last = record;
+                    if (!liveData[record.year]) liveData[record.year] = new Array(12).fill(null);
+                    liveData[record.year][record.month - 1] = record.co2;
+                }
+                if (!first || first.year !== 1958 || first.month !== 3) throw new Error('NOAA GML file does not start in March 1958');
+
+                // Months outside the record take the nearest measured value, as in the saved data
+                for (let month = 1; month < first.month; month++) liveData[first.year][month - 1] = first.co2;
+                for (let month = last.month + 1; month <= 12; month++) liveData[last.year][month - 1] = last.co2;
+                for (let year = first.year; year <= last.year; year++) {
+                    if (!liveData[year] || liveData[year].includes(null)) throw new Error('NOAA GML file is missing months in ' + year);
+                }
+            } catch (error) {
+                console.error(error);
+                showLatestData('Live NOAA GML data unavailable. Saved data through ' + monthNamesFull[latestMonth - 1] + ' ' + latestYear + '.');
+                return;
+            }
+
+            Object.assign(co2Data, liveData);
+            latestYear = last.year;
+            latestMonth = last.month;
+            showLatestData('Live from NOAA GML through ' + monthNamesFull[latestMonth - 1] + ' ' + latestYear);
+        }
+
+        yearSelect.addEventListener('change', () => { limitMonths(); calculateCO2Age(true); });
+        monthSelect.addEventListener('change', () => calculateCO2Age(true));
+        document.getElementById('shareBtn').addEventListener('click', shareCO2Age);
+        document.getElementById('copyBtn').addEventListener('click', copyWebsiteLink);
+        new ResizeObserver(drawChart).observe(chart.parentElement);
+
+        // Draw from the saved record first, then update with live data
+        showLatestData('');
+        loadLiveCO2Data();
+    </script>
+</body>
+</html>
